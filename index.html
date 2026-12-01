@@ -20,7 +20,7 @@
   }
 
   .container {
-    max-width: 1500px; /* کمی عریض‌تر برای جا شدن ستون جدید */
+    max-width: 1500px;
     margin: auto;
     background: #fff;
     border-radius: 12px;
@@ -34,7 +34,6 @@
 
   .num, .en, td, th, input[type="number"], .value { font-family: 'TNR', 'Times New Roman', serif; }
 
-  /* ---------- کارت‌های خلاصه ---------- */
   .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
   .card { background: linear-gradient(135deg, #7a93a8, #94a9bc); color: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(122,147,168,0.25); }
   .card.warn { background: linear-gradient(135deg, #c97b63, #d4937d); }
@@ -42,15 +41,13 @@
   .card .label { font-size: 12px; opacity: 0.95; }
   .card .value { font-size: 20px; font-weight: bold; margin-top: 6px; text-align: center; }
 
-  /* ---------- جدول ---------- */
   table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
   th, td { border: 1px solid #c5d0da; padding: 7px 5px; text-align: center; vertical-align: middle; }
   th { background: #6d8296; color: #fff; font-weight: normal; font-size: 13px; padding: 9px 5px; }
   tr:nth-child(even) { background: #f4f7fa; }
   
-  /* ردیف جمع کل */
-  tr.total-row { background: #e4ecf3 !important; font-weight: bold; }
-  tr.total-row td { border-top: 2px solid #4a6178; color: #1a3a5c; font-size: 14px; }
+  tr.total-row { background: #dce6f0 !important; font-weight: bold; }
+  tr.total-row td { border-top: 2px solid #4a6178; color: #1a3a5c; font-size: 13px; }
 
   .contract-name { white-space: nowrap; }
   .mismatch { background: #fdeee6 !important; }
@@ -59,7 +56,6 @@
   input[type="number"] { width: 100%; padding: 5px; border: 1px solid #b8c5d1; border-radius: 5px; text-align: center; background: #f8fafc; font-size: 13px; }
   input[type="number"]:focus { outline: none; border-color: #7a93a8; background: #fff; }
 
-  /* ---------- ردیف مغایرت ---------- */
   .mismatch-row { display: flex; flex-direction: row; gap: 5px; justify-content: center; flex-wrap: wrap; }
   .scenario-box { background: #eaf0f5; border-right: 4px solid #8ba0b3; padding: 6px 8px; border-radius: 6px; flex: 1; min-width: 120px; font-size: 12px; text-align: center; }
   .scenario-box b { display: block; margin-bottom: 3px; color: #4a6178; font-size: 11px; }
@@ -67,7 +63,6 @@
   .diff-box { background: #fdeee6; border-right: 4px solid #c97b63; padding: 6px 8px; border-radius: 6px; font-weight: bold; color: #8a4a35; flex: 1; min-width: 120px; text-align: center; font-size: 12px; }
   .mismatch-text { color: #c97b63; font-weight: bold; }
 
-  /* ---------- تحلیل پایین ---------- */
   .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .note { background: #eaf0f5; border-right: 4px solid #7a93a8; padding: 10px; margin-top: 15px; border-radius: 6px; font-size: 12px; color: #4a6178; }
 
@@ -77,9 +72,6 @@
   .formula { font-size: 12px; color: #6d8296; margin: 4px 0; }
   .formula b { font-family: 'TNR', 'Times New Roman', serif; direction: ltr; display: inline-block; }
 
-  /* =========================================
-     تنظیمات مخصوص چاپ و PDF (تک صفحه‌ای)
-     ========================================= */
   @media print {
     .summary, .actions { display: none !important; }
     body { background: #fff; padding: 0; margin: 0; color: #000 !important; }
@@ -97,7 +89,7 @@
     tr:nth-child(even) { background: #f4f7fa !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .mismatch { background: #fdeee6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .match { background: #eaf0f5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    tr.total-row { background: #dce6f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tr.total-row { background: #c8d8e8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     
     input[type="number"] { border: 1px solid #555 !important; background: #fff !important; color: #000 !important; font-size: 10px; padding: 2px; }
     
@@ -228,13 +220,12 @@
         <td class="total num" data-row="6">—</td>
         <td class="diff-total num" data-row="6">—</td>
       </tr>
-      <!-- ردیف جمع کل -->
       <tr class="total-row">
-        <td colspan="6">جمع کل اختلاف موادبری (در صورت اصرار پیمانکار بر BOM=۰٫۹۴۹۸)</td>
+        <td colspan="6" style="text-align:right; padding-right:10px;">جمع کل (فقط ردیف‌های دارای BOM=۰٫۸۶۵):</td>
         <td class="num" id="totalVolSum">۰</td>
         <td>—</td>
         <td class="num" id="totalCostSum">—</td>
-        <td class="num" id="totalDiffWeight" style="font-size:15px; color:#c0392b;">۰ kg</td>
+        <td class="num" id="totalDiffWeight" style="font-size:14px; color:#c0392b; font-weight:bold;">۰ kg</td>
       </tr>
     </tbody>
   </table>
@@ -252,21 +243,41 @@
   </div>
 
   <div class="note">
-    <b>توجه:</b> ستون «اختلاف موادبری کل» برای سال‌های ۱۴۰۳ به بعد (که BOM قرارداد ۰٫۸۶۵ است) محاسبه می‌شود. این عدد نشان می‌دهد اگر پیمانکار BOM قدیم (۰٫۹۴۹۸) را ملاک قرار دهد، چند کیلوگرم ورق بیشتر از استاندارد جاری مصرف خواهد شد.
+    <b>توجه:</b> ستون «اختلاف موادبری کل» فقط برای ردیف‌هایی که BOM قرارداد آن‌ها ۰٫۸۶۵ است (سال‌های ۱۴۰۳ به بعد) محاسبه می‌شود. این عدد نشان می‌دهد اگر پیمانکار BOM قدیم (۰٫۹۴۹۸) را ملاک قرار دهد، چند کیلوگرم ورق بیشتر از استاندارد جاری مصرف خواهد شد.
   </div>
 </div>
 
 <script>
   const BOM = { 1: 0.9498, 2: 0.9498, 3: 0.865, 4: 0.865, 5: 0.865, 6: 0.865 };
   const BOM_ALT = { 3: 0.9498 };
-  const DIFF_PER_UNIT = 0.0848; // اختلاف موادبری هر قطعه
+  const DIFF_PER_UNIT = 0.0848;
 
-  function toFa(n) { return n.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
-  function fmt(n) { if (isNaN(n) || n === null) return '—'; return toFa(Math.round(n).toLocaleString('en-US')); }
-  function fmtFloat(n) { if (isNaN(n) || n === null) return '—'; return toFa(n.toFixed(2)); }
+  function toFa(n) { 
+    return n.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); 
+  }
+  
+  // فرمت عدد با جداکننده هزارگان + تبدیل به فارسی
+  function fmt(n) { 
+    if (isNaN(n) || n === null || n === 0) return '—';
+    const formatted = Math.round(n).toLocaleString('en-US');
+    return toFa(formatted);
+  }
+  
+  // فرمت عدد اعشاری (برای kg) با جداکننده هزارگان
+  function fmtKg(n) { 
+    if (isNaN(n) || n === null || n === 0) return '—';
+    // گرد کردن به ۲ رقم اعشار
+    const rounded = Math.round(n * 100) / 100;
+    const parts = rounded.toFixed(2).split('.');
+    const intPart = parseInt(parts[0]).toLocaleString('en-US');
+    const decPart = parts[1];
+    const combined = intPart + '.' + decPart;
+    return toFa(combined);
+  }
 
   function calc() {
     let sumVol = 0, sumCost = 0, sumDiffWeight = 0;
+    let totalVolForDiff = 0; // فقط تیراژ ردیف‌های دارای BOM=0.865
     
     document.querySelectorAll('.vol').forEach(inp => {
       const row = inp.dataset.row;
@@ -296,21 +307,25 @@
       // محاسبه اختلاف موادبری کل (فقط برای ردیف‌های 3 به بعد که BOM=0.865 دارند)
       if (row >= 3 && vol > 0) {
         const dWeight = vol * DIFF_PER_UNIT;
-        diffCell.textContent = fmtFloat(dWeight) + ' kg';
+        diffCell.textContent = fmtKg(dWeight) + ' kg';
         sumDiffWeight += dWeight;
+        totalVolForDiff += vol;
       } else {
         diffCell.textContent = '—';
       }
     });
 
-    document.getElementById('sumVol').textContent = toFa(sumVol.toLocaleString('en-US'));
-    document.getElementById('sumCost').textContent = sumCost ? fmt(sumCost) + ' ریال' : '—';
-    document.getElementById('sumDiff').textContent = sumDiffWeight ? fmtFloat(sumDiffWeight) + ' kg' : '۰';
+    // به‌روزرسانی کارت‌های بالا
+    document.getElementById('sumVol').textContent = sumVol > 0 ? toFa(sumVol.toLocaleString('en-US')) : '۰';
+    document.getElementById('sumCost').textContent = sumCost > 0 ? fmt(sumCost) + ' ریال' : '—';
+    document.getElementById('sumDiff').textContent = sumDiffWeight > 0 ? fmtKg(sumDiffWeight) + ' kg' : '۰';
     
     // به‌روزرسانی ردیف جمع کل در جدول
-    document.getElementById('totalVolSum').textContent = toFa(sumVol.toLocaleString('en-US'));
-    document.getElementById('totalCostSum').textContent = sumCost ? fmt(sumCost) + ' ریال' : '—';
-    document.getElementById('totalDiffWeight').textContent = sumDiffWeight ? fmtFloat(sumDiffWeight) + ' kg' : '۰ kg';
+    document.getElementById('totalVolSum').textContent = totalVolForDiff > 0 ? toFa(totalVolForDiff.toLocaleString('en-US')) : '۰';
+    document.getElementById('totalCostSum').textContent = sumCost > 0 ? fmt(sumCost) + ' ریال' : '—';
+    document.getElementById('totalDiffWeight').textContent = sumDiffWeight > 0 ? fmtKg(sumDiffWeight) + ' kg' : '۰ kg';
+    
+    console.log('Debug - sumDiffWeight:', sumDiffWeight, 'totalVolForDiff:', totalVolForDiff);
   }
 
   document.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calc));
