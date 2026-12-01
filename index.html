@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <title>داشبورد مدیریتی تطبیق BOM قراردادها</title>
 <style>
-  /* ---------- فونت‌ها ---------- */
   @font-face {
     font-family: 'BNazanin';
     src: local('B Nazanin'), local('BNazanin');
@@ -20,10 +19,11 @@
     background: #eef2f5;
     margin: 0;
     padding: 20px;
-    color: #2c3e50;
+    color: #1a2a3a;  /* تیره‌تر شد */
     font-family: 'BNazanin', 'B Nazanin', Tahoma, sans-serif;
     font-size: 15px;
-    line-height: 1.7;
+    line-height: 1.6;
+    font-weight: 500;
   }
 
   .container {
@@ -36,24 +36,21 @@
   }
 
   h1 {
-    color: #4a6178;
-    border-bottom: 3px solid #8ba0b3;
-    padding-bottom: 10px;
-    font-family: 'BNazanin', 'B Nazanin', Tahoma, sans-serif;
-    font-size: 26px;
-    margin: 0 0 8px 0;
+    color: #1a3a5c;  /* تیره‌تر */
+    border-bottom: 3px solid #6d8296;
+    padding-bottom: 8px;
+    font-size: 24px;
+    margin: 0 0 6px 0;
   }
 
   h2 {
-    color: #4a6178;
-    margin-top: 30px;
-    font-family: 'BNazanin', 'B Nazanin', Tahoma, sans-serif;
-    font-size: 20px;
+    color: #1a3a5c;
+    margin: 18px 0 6px 0;
+    font-size: 18px;
   }
 
-  .subtitle { color: #6d8296; margin-bottom: 20px; font-size: 14px; }
+  .subtitle { color: #3a4a5a; margin-bottom: 10px; font-size: 13px; }
 
-  /* اعداد و متن انگلیسی با Times New Roman */
   .num, .en, td, th, input[type="number"], .value {
     font-family: 'TNR', 'Times New Roman', serif;
   }
@@ -62,134 +59,217 @@
   .summary {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-    margin-bottom: 25px;
+    gap: 12px;
+    margin-bottom: 18px;
   }
   .card {
-    background: linear-gradient(135deg, #7a93a8, #94a9bc);
+    background: linear-gradient(135deg, #6d8296, #8ba0b3);
     color: #fff;
-    padding: 18px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(122,147,168,0.25);
+    padding: 12px 14px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(109,130,150,0.3);
   }
-  .card.warn { background: linear-gradient(135deg, #c97b63, #d4937d); }
-  .card.ok   { background: linear-gradient(135deg, #8ba0b3, #a3b8c9); }
-  .card .label { font-size: 13px; opacity: 0.95; font-family: 'BNazanin', Tahoma, sans-serif; }
-  .card .value { font-size: 24px; font-weight: bold; margin-top: 8px; text-align: center; }
+  .card.warn { background: linear-gradient(135deg, #b5654a, #c97b63); }
+  .card.ok   { background: linear-gradient(135deg, #7a93a8, #94a9bc); }
+  .card .label { font-size: 12px; opacity: 0.95; }
+  .card .value { font-size: 20px; font-weight: bold; margin-top: 4px; text-align: center; }
 
   /* ---------- جدول ---------- */
-  table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
-  th, td { border: 1px solid #c5d0da; padding: 8px 6px; text-align: center; vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { border: 1px solid #8a9aa8; padding: 6px 5px; text-align: center; vertical-align: middle; color: #1a2a3a; }
   th {
-    background: #6d8296;
+    background: #4a6178;  /* تیره‌تر */
     color: #fff;
-    font-family: 'BNazanin', 'B Nazanin', Tahoma, sans-serif;
-    font-weight: normal;
-    font-size: 14px;
-    padding: 10px 6px;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 8px 5px;
   }
-  tr:nth-child(even) { background: #f4f7fa; }
+  tr:nth-child(even) { background: #eef2f6; }
 
-  /* جلوگیری از شکستن عنوان قرارداد در دو خط */
-  .contract-name { white-space: nowrap; }
+  .contract-name { white-space: nowrap; font-weight: bold; }
 
   .mismatch { background: #fdeee6 !important; }
-  .match    { background: #eaf0f5 !important; }
+  .match    { background: #e4ecf3 !important; }
 
   input[type="number"] {
     width: 100%;
-    padding: 6px;
-    border: 1px solid #b8c5d1;
-    border-radius: 5px;
+    padding: 5px;
+    border: 1px solid #8a9aa8;
+    border-radius: 4px;
     text-align: center;
     background: #f8fafc;
-    font-size: 14px;
+    font-size: 13px;
+    color: #1a2a3a;
+    font-weight: bold;
   }
-  input[type="number"]:focus { outline: none; border-color: #7a93a8; background: #fff; }
+  input[type="number"]:focus { outline: none; border-color: #4a6178; background: #fff; }
 
-  /* ---------- ردیف مغایرت: سه باکس افقی ---------- */
-  .mismatch-cells {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    align-items: stretch;
-  }
+  /* ---------- ردیف مغایرت ---------- */
   .mismatch-row {
     display: flex;
     flex-direction: row;
-    gap: 6px;
+    gap: 5px;
     justify-content: center;
     flex-wrap: wrap;
   }
   .scenario-box {
-    background: #eaf0f5;
-    border-right: 4px solid #8ba0b3;
-    padding: 8px 10px;
-    border-radius: 6px;
+    background: #e4ecf3;
+    border-right: 4px solid #6d8296;
+    padding: 6px 8px;
+    border-radius: 5px;
     flex: 1;
-    min-width: 140px;
-    font-size: 13px;
+    min-width: 130px;
+    font-size: 12px;
     text-align: center;
+    color: #1a2a3a;
   }
-  .scenario-box b { display: block; margin-bottom: 4px; color: #4a6178; font-family: 'BNazanin', Tahoma, sans-serif; }
-  .scenario-box .val { font-weight: bold; color: #2c3e50; }
+  .scenario-box b { display: block; margin-bottom: 3px; color: #1a3a5c; }
+  .scenario-box .val { font-weight: bold; }
 
   .diff-box {
     background: #fdeee6;
-    border-right: 4px solid #c97b63;
-    padding: 8px 10px;
-    border-radius: 6px;
+    border-right: 4px solid #b5654a;
+    padding: 6px 8px;
+    border-radius: 5px;
     font-weight: bold;
-    color: #8a4a35;
+    color: #6a3525;
     flex: 1;
-    min-width: 140px;
+    min-width: 130px;
     text-align: center;
-    font-size: 13px;
+    font-size: 12px;
   }
-  .diff-box b { color: #8a4a35; }
+  .diff-box b { color: #6a3525; }
 
-  .mismatch-text { color: #c97b63; font-weight: bold; font-family: 'BNazanin', Tahoma, sans-serif; }
+  .mismatch-text { color: #b5654a; font-weight: bold; }
 
-  /* ---------- باکس‌های تحلیل پایین ---------- */
+  /* ---------- تحلیل پایین ---------- */
   .analysis-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 10px;
+    gap: 10px;
+    margin-top: 8px;
   }
-  .analysis-grid .scenario-box,
-  .analysis-grid .diff-box { min-width: auto; }
 
   .note {
-    background: #eaf0f5;
-    border-right: 4px solid #7a93a8;
-    padding: 12px;
-    margin-top: 20px;
-    border-radius: 6px;
-    font-size: 13px;
-    color: #4a6178;
+    background: #e4ecf3;
+    border-right: 4px solid #6d8296;
+    padding: 10px;
+    margin-top: 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    color: #1a3a5c;
   }
 
   .btn {
-    background: #6d8296;
+    background: #4a6178;
     color: #fff;
     border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
+    padding: 7px 14px;
+    border-radius: 5px;
     cursor: pointer;
     margin: 5px;
-    font-family: 'BNazanin', Tahoma, sans-serif;
-    font-size: 14px;
+    font-size: 13px;
   }
-  .btn:hover { background: #4a6178; }
-  .actions { margin: 15px 0; }
+  .btn:hover { background: #1a3a5c; }
+  .actions { margin: 10px 0; }
 
   .formula {
-    font-size: 13px;
-    color: #6d8296;
-    font-family: 'BNazanin', Tahoma, sans-serif;
+    font-size: 12px;
+    color: #3a4a5a;
+    margin: 4px 0;
   }
-  .formula b { font-family: 'TNR', 'Times New Roman', serif; direction: ltr; display: inline-block; }
+  .formula b { font-family: 'TNR', serif; direction: ltr; display: inline-block; }
+
+  /* ============================================ */
+  /* ---------- تنظیمات پرینت / PDF ---------- */
+  /* ============================================ */
+  @page {
+    size: A4 landscape;   /* صفحه افقی */
+    margin: 10mm;
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+      color: #000 !important;  /* متن کاملاً مشکی */
+      font-size: 11px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+    h1 {
+      font-size: 18px;
+      color: #000 !important;
+      border-bottom-color: #4a6178 !important;
+    }
+    h2 {
+      font-size: 14px;
+      color: #000 !important;
+      margin: 10px 0 4px 0;
+    }
+    .subtitle, .formula, .note { color: #111 !important; }
+    .card {
+      background: #6d8296 !important;
+      color: #fff !important;
+      box-shadow: none;
+      padding: 8px 10px;
+    }
+    .card.warn { background: #b5654a !important; }
+    .card.ok   { background: #7a93a8 !important; }
+    .card .value { font-size: 16px; }
+    .card .label { font-size: 10px; }
+    th {
+      background: #4a6178 !important;
+      color: #fff !important;
+      padding: 5px 3px;
+      font-size: 11px;
+    }
+    td {
+      padding: 4px 3px;
+      font-size: 11px;
+      color: #000 !important;
+      border-color: #555 !important;
+    }
+    input[type="number"] {
+      border: 1px solid #555 !important;
+      background: #fff !important;
+      color: #000 !important;
+      font-size: 11px;
+    }
+    .scenario-box {
+      background: #e4ecf3 !important;
+      border-right-color: #6d8296 !important;
+      color: #000 !important;
+      padding: 4px 6px;
+      font-size: 10px;
+    }
+    .scenario-box b { color: #000 !important; }
+    .diff-box {
+      background: #fdeee6 !important;
+      border-right-color: #b5654a !important;
+      color: #000 !important;
+      padding: 4px 6px;
+      font-size: 10px;
+    }
+    .diff-box b { color: #000 !important; }
+    .mismatch-text { color: #b5654a !important; }
+    .note {
+      background: #e4ecf3 !important;
+      border-right-color: #6d8296 !important;
+      color: #000 !important;
+      padding: 6px;
+      font-size: 10px;
+    }
+    .btn, .actions { display: none; }  /* دکمه‌ها در پرینت نیفتن */
+    .summary { gap: 8px; margin-bottom: 12px; }
+    .analysis-grid { gap: 6px; }
+    table { font-size: 11px; margin-top: 6px; }
+  }
 </style>
 </head>
 <body>
@@ -327,7 +407,7 @@
       <small class="formula">تیراژ × قیمت ورق × ۰٫۹۴۹۸</small>
     </div>
   </div>
-  <div class="diff-box" style="margin-top:12px;">
+  <div class="diff-box" style="margin-top:8px;">
     اختلاف بهای کل دو سناریو: <span class="val num" id="adiff">—</span>
     &nbsp;|&nbsp; اختلاف موادبری هر قطعه: <b class="num">۰٫۰۸۴۸ kg</b> (معادل ۸۴٫۸ گرم)
   </div>
