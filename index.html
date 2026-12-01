@@ -138,7 +138,7 @@
         <th>تیراژ (عدد)</th>
         <th>قیمت ورق (ریال/kg)</th>
         <th>بهای کل (ریال)</th>
-        <th>اختلاف موادبری کل (kg)</th>
+        <th>اختلاف موادبری کل (kg) - دستی</th>
       </tr>
     </thead>
     <tbody id="mainTable">
@@ -152,7 +152,7 @@
         <td><input type="number" class="vol" data-row="1" placeholder="تیراژ"></td>
         <td><input type="number" class="price" data-row="1" placeholder="ریال/kg"></td>
         <td class="total num" data-row="1">—</td>
-        <td class="diff-total num" data-row="1">—</td>
+        <td><input type="number" class="diff-input" data-row="1" placeholder="kg" step="0.01"></td>
       </tr>
       <tr class="match">
         <td class="num">۲</td>
@@ -164,7 +164,7 @@
         <td><input type="number" class="vol" data-row="2" placeholder="تیراژ"></td>
         <td><input type="number" class="price" data-row="2" placeholder="ریال/kg"></td>
         <td class="total num" data-row="2">—</td>
-        <td class="diff-total num" data-row="2">—</td>
+        <td><input type="number" class="diff-input" data-row="2" placeholder="kg" step="0.01"></td>
       </tr>
       <tr class="mismatch">
         <td class="num">۳</td>
@@ -182,7 +182,7 @@
             <div class="diff-box"><b>اختلاف</b><br><span class="val num" id="diff">—</span></div>
           </div>
         </td>
-        <td class="diff-total num" data-row="3">—</td>
+        <td><input type="number" class="diff-input" data-row="3" placeholder="kg" step="0.01"></td>
       </tr>
       <tr class="match">
         <td class="num">۴</td>
@@ -194,7 +194,7 @@
         <td><input type="number" class="vol" data-row="4" placeholder="تیراژ"></td>
         <td><input type="number" class="price" data-row="4" placeholder="ریال/kg"></td>
         <td class="total num" data-row="4">—</td>
-        <td class="diff-total num" data-row="4">—</td>
+        <td><input type="number" class="diff-input" data-row="4" placeholder="kg" step="0.01"></td>
       </tr>
       <tr class="match">
         <td class="num">۵</td>
@@ -206,7 +206,7 @@
         <td><input type="number" class="vol" data-row="5" placeholder="تیراژ"></td>
         <td><input type="number" class="price" data-row="5" placeholder="ریال/kg"></td>
         <td class="total num" data-row="5">—</td>
-        <td class="diff-total num" data-row="5">—</td>
+        <td><input type="number" class="diff-input" data-row="5" placeholder="kg" step="0.01"></td>
       </tr>
       <tr class="match">
         <td class="num">۶</td>
@@ -218,10 +218,10 @@
         <td><input type="number" class="vol" data-row="6" placeholder="تیراژ"></td>
         <td><input type="number" class="price" data-row="6" placeholder="ریال/kg"></td>
         <td class="total num" data-row="6">—</td>
-        <td class="diff-total num" data-row="6">—</td>
+        <td><input type="number" class="diff-input" data-row="6" placeholder="kg" step="0.01"></td>
       </tr>
       <tr class="total-row">
-        <td colspan="6" style="text-align:right; padding-right:10px;">جمع کل (فقط ردیف‌های دارای BOM=۰٫۸۶۵):</td>
+        <td colspan="6" style="text-align:right; padding-right:10px;">جمع کل:</td>
         <td class="num" id="totalVolSum">۰</td>
         <td>—</td>
         <td class="num" id="totalCostSum">—</td>
@@ -243,30 +243,26 @@
   </div>
 
   <div class="note">
-    <b>توجه:</b> ستون «اختلاف موادبری کل» فقط برای ردیف‌هایی که BOM قرارداد آن‌ها ۰٫۸۶۵ است (سال‌های ۱۴۰۳ به بعد) محاسبه می‌شود. این عدد نشان می‌دهد اگر پیمانکار BOM قدیم (۰٫۹۴۹۸) را ملاک قرار دهد، چند کیلوگرم ورق بیشتر از استاندارد جاری مصرف خواهد شد.
+    <b>توجه:</b> ستون «اختلاف موادبری کل» به صورت دستی قابل ویرایش است. مقدار واردشده در هر ردیف در جمع کل لحاظ می‌شود.
   </div>
 </div>
 
 <script>
   const BOM = { 1: 0.9498, 2: 0.9498, 3: 0.865, 4: 0.865, 5: 0.865, 6: 0.865 };
   const BOM_ALT = { 3: 0.9498 };
-  const DIFF_PER_UNIT = 0.0848;
 
   function toFa(n) { 
     return n.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); 
   }
   
-  // فرمت عدد با جداکننده هزارگان + تبدیل به فارسی
   function fmt(n) { 
     if (isNaN(n) || n === null || n === 0) return '—';
     const formatted = Math.round(n).toLocaleString('en-US');
     return toFa(formatted);
   }
   
-  // فرمت عدد اعشاری (برای kg) با جداکننده هزارگان
   function fmtKg(n) { 
     if (isNaN(n) || n === null || n === 0) return '—';
-    // گرد کردن به ۲ رقم اعشار
     const rounded = Math.round(n * 100) / 100;
     const parts = rounded.toFixed(2).split('.');
     const intPart = parseInt(parts[0]).toLocaleString('en-US');
@@ -277,16 +273,14 @@
 
   function calc() {
     let sumVol = 0, sumCost = 0, sumDiffWeight = 0;
-    let totalVolForDiff = 0; // فقط تیراژ ردیف‌های دارای BOM=0.865
     
+    // محاسبه بهای کل از تیراژ و قیمت
     document.querySelectorAll('.vol').forEach(inp => {
       const row = inp.dataset.row;
       const vol = parseFloat(inp.value) || 0;
       const price = parseFloat(document.querySelector(`.price[data-row="${row}"]`).value) || 0;
       const totalCell = document.querySelector(`.total[data-row="${row}"]`);
-      const diffCell = document.querySelector(`.diff-total[data-row="${row}"]`);
 
-      // محاسبه بهای کل
       if (row == 3) {
         const s1 = vol * price * BOM[3];
         const s2 = vol * price * BOM_ALT[3];
@@ -303,37 +297,30 @@
         totalCell.textContent = vol && price ? fmt(total) + ' ریال' : '—';
         if (vol && price) { sumVol += vol; sumCost += total; }
       }
-
-      // محاسبه اختلاف موادبری کل (فقط برای ردیف‌های 3 به بعد که BOM=0.865 دارند)
-      if (row >= 3 && vol > 0) {
-        const dWeight = vol * DIFF_PER_UNIT;
-        diffCell.textContent = fmtKg(dWeight) + ' kg';
-        sumDiffWeight += dWeight;
-        totalVolForDiff += vol;
-      } else {
-        diffCell.textContent = '—';
-      }
     });
 
-    // به‌روزرسانی کارت‌های بالا
+    // محاسبه جمع اختلاف موادبری از مقادیر دستی واردشده
+    document.querySelectorAll('.diff-input').forEach(inp => {
+      const val = parseFloat(inp.value) || 0;
+      sumDiffWeight += val;
+    });
+
+    // به‌روزرسانی نمایش
     document.getElementById('sumVol').textContent = sumVol > 0 ? toFa(sumVol.toLocaleString('en-US')) : '۰';
     document.getElementById('sumCost').textContent = sumCost > 0 ? fmt(sumCost) + ' ریال' : '—';
     document.getElementById('sumDiff').textContent = sumDiffWeight > 0 ? fmtKg(sumDiffWeight) + ' kg' : '۰';
     
-    // به‌روزرسانی ردیف جمع کل در جدول
-    document.getElementById('totalVolSum').textContent = totalVolForDiff > 0 ? toFa(totalVolForDiff.toLocaleString('en-US')) : '۰';
+    document.getElementById('totalVolSum').textContent = sumVol > 0 ? toFa(sumVol.toLocaleString('en-US')) : '۰';
     document.getElementById('totalCostSum').textContent = sumCost > 0 ? fmt(sumCost) + ' ریال' : '—';
     document.getElementById('totalDiffWeight').textContent = sumDiffWeight > 0 ? fmtKg(sumDiffWeight) + ' kg' : '۰ kg';
-    
-    console.log('Debug - sumDiffWeight:', sumDiffWeight, 'totalVolForDiff:', totalVolForDiff);
   }
 
+  // Event listeners برای همه inputها
   document.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calc));
 
   function resetAll() {
     document.querySelectorAll('input').forEach(i => i.value = '');
     document.querySelectorAll('.total').forEach(t => { if (t.id !== 'total3') t.textContent = '—'; });
-    document.querySelectorAll('.diff-total').forEach(t => t.textContent = '—');
     ['s1','s2','diff','a1','a2','adiff'].forEach(id => document.getElementById(id).textContent = '—');
     document.getElementById('sumVol').textContent = '۰';
     document.getElementById('sumCost').textContent = '—';
