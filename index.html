@@ -68,18 +68,23 @@
     background: #fff; 
   }
   
-  /* استایل خاص برای input جمع کل */
+  /* استایل خاص برای input جمع کل - کاملاً قابل ویرایش */
   input.total-editable {
     background: #fff3cd !important;
-    border: 2px solid #c97b63 !important;
+    border: 2px dashed #c97b63 !important;
     font-weight: bold;
     font-size: 14px !important;
     color: #c0392b !important;
     cursor: text;
+    width: 100%;
+    padding: 6px;
+    border-radius: 5px;
+    text-align: center;
   }
   input.total-editable:focus {
     background: #fff !important;
-    border-color: #4a6178 !important;
+    border: 2px solid #4a6178 !important;
+    outline: none;
   }
 
   .mismatch-row { display: flex; flex-direction: row; gap: 5px; justify-content: center; flex-wrap: wrap; }
@@ -94,6 +99,10 @@
 
   .btn { background: #6d8296; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; cursor: pointer; margin: 5px; font-size: 13px; }
   .btn:hover { background: #4a6178; }
+  .btn-csv { background: #27ae60; }
+  .btn-csv:hover { background: #229954; }
+  .btn-excel { background: #2980b9; }
+  .btn-excel:hover { background: #2471a3; }
   .actions { margin: 12px 0; }
   .formula { font-size: 12px; color: #6d8296; margin: 4px 0; }
   .formula b { font-family: 'TNR', 'Times New Roman', serif; direction: ltr; display: inline-block; }
@@ -126,7 +135,7 @@
     }
     input.total-editable {
       background: #fff3cd !important;
-      border: 2px solid #c97b63 !important;
+      border: 2px dashed #c97b63 !important;
       color: #000 !important;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -153,6 +162,8 @@
   <div class="actions">
     <button class="btn" onclick="resetAll()">بازنشانی اطلاعات</button>
     <button class="btn" onclick="window.print()">چاپ / ذخیره PDF</button>
+    <button class="btn btn-csv" onclick="exportCSV()">خروجی CSV</button>
+    <button class="btn btn-excel" onclick="exportExcel()">خروجی Excel</button>
   </div>
 
   <div class="summary">
@@ -165,7 +176,7 @@
   <h2>جدول جامع تطبیق قراردادها و محاسبات مالی</h2>
   <p class="formula">مبالغ به ریال | BOM به کیلوگرم | اختلاف بر مبنای BOM پیمانکار (۰٫۹۴۹۸) در برابر BOM جاری (۰٫۸۶۵)</p>
 
-  <table>
+  <table id="mainTable">
     <thead>
       <tr>
         <th>ردیف</th>
@@ -180,7 +191,7 @@
         <th>اختلاف موادبری کل (kg)</th>
       </tr>
     </thead>
-    <tbody id="mainTable">
+    <tbody>
       <tr class="match">
         <td class="num">۱</td>
         <td class="contract-name">قرارداد ۱۴۰۱</td>
@@ -260,12 +271,12 @@
         <td class="diff-total num" data-row="6">—</td>
       </tr>
       <tr class="total-row">
-        <td colspan="6" style="text-align:right; padding-right:10px;">جمع کل (فقط ردیف‌های دارای BOM=۰٫۸۶۵):</td>
+        <td colspan="6" style="text-align:right; padding-right:10px;">جمع کل اختلاف موادبری با احتساب اختلاف هر دو BOM:</td>
         <td class="num" id="totalVolSum">۰</td>
         <td>—</td>
         <td class="num" id="totalCostSum">—</td>
         <td>
-          <input type="text" id="totalDiffWeight" class="total-editable" value="۰ kg" placeholder="قابل ویرایش">
+          <input type="text" id="totalDiffWeight" class="total-editable" value="۰ kg" placeholder="قابل ویرایش - کلیک کنید">
         </td>
       </tr>
     </tbody>
@@ -285,7 +296,7 @@
 
   <div class="note">
     <b>توجه:</b> ستون «اختلاف موادبری کل» فقط برای ردیف‌هایی که BOM قرارداد آن‌ها ۰٫۸۶۵ است (سال‌های ۱۴۰۳ به بعد) محاسبه می‌شود. 
-    <b>ردیف جمع کل قابل ویرایش است</b> — می‌توانید مقدار پیش‌فرض را تغییر دهید. اگر خودتان تغییری ندهید، جمع خودکار نمایش داده می‌شود.
+    <b>ردیف جمع کل قابل ویرایش است</b> — روی فیلد زرد رنگ کلیک کنید و مقدار را تغییر دهید. اگر خودتان تغییری ندهید، جمع خودکار نمایش داده می‌شود.
   </div>
 </div>
 
@@ -294,7 +305,6 @@
   const BOM_ALT = { 3: 0.9498 };
   const DIFF_PER_UNIT = 0.0848;
 
-  // پرچم برای تشخیص اینکه آیا کاربر جمع کل را ویرایش کرده یا نه
   let totalDiffUserEdited = false;
 
   function toFa(n) { 
@@ -362,20 +372,18 @@
     document.getElementById('totalVolSum').textContent = totalVolForDiff > 0 ? toFa(totalVolForDiff.toLocaleString('en-US')) : '۰';
     document.getElementById('totalCostSum').textContent = sumCost > 0 ? fmt(sumCost) + ' ریال' : '—';
     
-    // فقط اگر کاربر ویرایش نکرده، مقدار پیش‌فرض را بنویس
     if (!totalDiffUserEdited) {
       const defaultVal = sumDiffWeight > 0 ? fmtKg(sumDiffWeight) + ' kg' : '۰ kg';
       document.getElementById('totalDiffWeight').value = defaultVal;
     }
   }
 
-  // وقتی کاربر روی input جمع کل کلیک کرد و تغییر داد، پرچم را true کن
   const totalDiffInput = document.getElementById('totalDiffWeight');
   totalDiffInput.addEventListener('input', function() {
     totalDiffUserEdited = true;
   });
   totalDiffInput.addEventListener('focus', function() {
-    // وقتی کاربر فوکوس می‌کند، می‌تواند ویرایش کند
+    this.select();
   });
 
   document.querySelectorAll('input.vol, input.price').forEach(inp => inp.addEventListener('input', calc));
@@ -391,9 +399,106 @@
     document.getElementById('totalVolSum').textContent = '۰';
     document.getElementById('totalCostSum').textContent = '—';
     
-    // ریست کردن پرچم و مقدار پیش‌فرض
     totalDiffUserEdited = false;
     document.getElementById('totalDiffWeight').value = '۰ kg';
+  }
+
+  // خروجی CSV
+  function exportCSV() {
+    let csv = '\uFEFF'; // BOM for UTF-8
+    csv += 'ردیف,قرارداد,سال و مدت زمان,BOM قرارداد (kg),BOM جاری (kg),وضعیت,تیراژ (عدد),قیمت ورق (ریال/kg),بهای کل (ریال),اختلاف موادبری کل (kg)\n';
+    
+    const rows = document.querySelectorAll('#mainTable tbody tr');
+    rows.forEach(row => {
+      if (row.classList.contains('total-row')) return;
+      
+      const cells = row.querySelectorAll('td');
+      const rowData = [];
+      
+      cells.forEach((cell, idx) => {
+        if (idx < 6) {
+          rowData.push('"' + cell.textContent.trim() + '"');
+        } else if (idx === 6 || idx === 7) {
+          const input = cell.querySelector('input');
+          rowData.push(input ? input.value : '0');
+        } else if (idx === 8) {
+          const totalCell = row.querySelector('.total');
+          rowData.push('"' + (totalCell ? totalCell.textContent.trim() : '—') + '"');
+        } else if (idx === 9) {
+          const diffCell = row.querySelector('.diff-total');
+          rowData.push('"' + (diffCell ? diffCell.textContent.trim() : '—') + '"');
+        }
+      });
+      
+      csv += rowData.join(',') + '\n';
+    });
+    
+    // اضافه کردن ردیف جمع کل
+    const totalRow = document.querySelector('.total-row');
+    if (totalRow) {
+      const totalData = [];
+      totalData.push('"جمع کل اختلاف موادبری با احتساب اختلاف هر دو BOM"');
+      for (let i = 1; i < 6; i++) totalData.push('""');
+      totalData.push(document.getElementById('totalVolSum').textContent);
+      totalData.push('"—"');
+      totalData.push('"' + document.getElementById('totalCostSum').textContent + '"');
+      totalData.push('"' + document.getElementById('totalDiffWeight').value + '"');
+      csv += totalData.join(',') + '\n';
+    }
+    
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'BOM_Contract_Analysis.csv';
+    link.click();
+  }
+
+  // خروجی Excel
+  function exportExcel() {
+    let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
+    html += '<head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>BOM Analysis</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>';
+    html += '<table border="1">';
+    html += '<tr><th>ردیف</th><th>قرارداد</th><th>سال و مدت زمان</th><th>BOM قرارداد (kg)</th><th>BOM جاری (kg)</th><th>وضعیت</th><th>تیراژ (عدد)</th><th>قیمت ورق (ریال/kg)</th><th>بهای کل (ریال)</th><th>اختلاف موادبری کل (kg)</th></tr>';
+    
+    const rows = document.querySelectorAll('#mainTable tbody tr');
+    rows.forEach(row => {
+      if (row.classList.contains('total-row')) return;
+      
+      html += '<tr>';
+      const cells = row.querySelectorAll('td');
+      cells.forEach((cell, idx) => {
+        if (idx < 6) {
+          html += '<td>' + cell.textContent.trim() + '</td>';
+        } else if (idx === 6 || idx === 7) {
+          const input = cell.querySelector('input');
+          html += '<td>' + (input ? input.value : '0') + '</td>';
+        } else if (idx === 8) {
+          const totalCell = row.querySelector('.total');
+          html += '<td>' + (totalCell ? totalCell.textContent.trim() : '—') + '</td>';
+        } else if (idx === 9) {
+          const diffCell = row.querySelector('.diff-total');
+          html += '<td>' + (diffCell ? diffCell.textContent.trim() : '—') + '</td>';
+        }
+      });
+      html += '</tr>';
+    });
+    
+    // ردیف جمع کل
+    html += '<tr style="font-weight:bold; background-color:#dce6f0;">';
+    html += '<td colspan="6">جمع کل اختلاف موادبری با احتساب اختلاف هر دو BOM</td>';
+    html += '<td>' + document.getElementById('totalVolSum').textContent + '</td>';
+    html += '<td>—</td>';
+    html += '<td>' + document.getElementById('totalCostSum').textContent + '</td>';
+    html += '<td>' + document.getElementById('totalDiffWeight').value + '</td>';
+    html += '</tr>';
+    
+    html += '</table></body></html>';
+    
+    const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'BOM_Contract_Analysis.xls';
+    link.click();
   }
 </script>
 </body>
