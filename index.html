@@ -3,150 +3,545 @@
 <head>
 <meta charset="UTF-8">
 <title>داشبورد مدیریتی تطبیق BOM قراردادها</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; font-family: Tahoma, sans-serif; }
-  body { background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
-  .container { max-width: 1300px; margin: auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 25px; }
-  h1 { color: #1a3a6c; border-bottom: 3px solid #1a3a6c; padding-bottom: 10px; }
-  h2 { color: #1a3a6c; margin-top: 30px; }
-  .subtitle { color: #666; margin-bottom: 20px; }
-  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
-  .card { background: linear-gradient(135deg, #1a3a6c, #2d5aa0); color: #fff; padding: 18px; border-radius: 10px; }
-  .card.warn { background: linear-gradient(135deg, #c0392b, #e74c3c); }
-  .card.ok { background: linear-gradient(135deg, #27ae60, #2ecc71); }
-  .card .label { font-size: 13px; opacity: 0.9; }
-  .card .value { font-size: 22px; font-weight: bold; margin-top: 8px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
-  th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
-  th { background: #1a3a6c; color: #fff; }
-  tr:nth-child(even) { background: #f9f9f9; }
-  .mismatch { background: #fff3cd !important; }
-  .match { background: #d4edda !important; }
-  input[type="number"] { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 5px; text-align: center; }
-  .scenario-box { background: #f8f9fa; border-right: 4px solid #1a3a6c; padding: 12px; margin: 8px 0; border-radius: 6px; }
-  .diff-box { background: #fff3cd; border-right: 4px solid #f39c12; padding: 12px; margin: 8px 0; border-radius: 6px; font-weight: bold; }
-  .note { background: #e8f4fd; border-right: 4px solid #3498db; padding: 12px; margin-top: 15px; border-radius: 6px; font-size: 13px; }
-  .btn { background: #1a3a6c; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin: 5px; }
-  .btn:hover { background: #2d5aa0; }
-  .actions { margin: 15px 0; }
+  * { 
+    box-sizing: border-box; 
+    font-family: 'Vazirmatn', Tahoma, sans-serif; 
+    margin: 0;
+    padding: 0;
+  }
+  
+  body { 
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%); 
+    padding: 20px; 
+    color: #2c3e50;
+    line-height: 1.6;
+  }
+  
+  .container { 
+    max-width: 1400px; 
+    margin: auto; 
+    background: #fff; 
+    border-radius: 16px; 
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1); 
+    overflow: hidden;
+  }
+  
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #fff;
+    padding: 30px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(255,215,0,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  
+  .header-content {
+    position: relative;
+    z-index: 1;
+  }
+  
+  .header h1 { 
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  
+  .header .subtitle {
+    font-size: 15px;
+    opacity: 0.95;
+    font-weight: 300;
+  }
+  
+  .header-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+  }
+  
+  .header-meta .date {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  
+  .export-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .btn-export {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  
+  .btn-export:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  
+  .btn-export.pdf { background: rgba(231, 76, 60, 0.9); }
+  .btn-export.csv { background: rgba(39, 174, 96, 0.9); }
+  .btn-export.excel { background: rgba(52, 152, 219, 0.9); }
+  
+  /* Main Content */
+  .content {
+    padding: 40px;
+  }
+  
+  .info-banner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 20px 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .info-banner .icon {
+    font-size: 32px;
+    opacity: 0.9;
+  }
+  
+  .info-banner .text {
+    flex: 1;
+  }
+  
+  .info-banner .text h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  
+  .info-banner .text p {
+    font-size: 13px;
+    opacity: 0.95;
+  }
+  
+  /* Summary Cards */
+  .summary { 
+    display: grid; 
+    grid-template-columns: repeat(4, 1fr); 
+    gap: 20px; 
+    margin-bottom: 35px; 
+  }
+  
+  .card { 
+    background: #fff;
+    border: 2px solid #e8ecf1;
+    padding: 24px; 
+    border-radius: 12px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+  }
+  
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+  
+  .card.warn::before {
+    background: linear-gradient(180deg, #f093fb 0%, #f5576c 100%);
+  }
+  
+  .card.ok::before {
+    background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+  }
+  
+  .card.gold::before {
+    background: linear-gradient(180deg, #f093fb 0%, #f5576c 100%);
+  }
+  
+  .card .label { 
+    font-size: 13px; 
+    color: #7f8c8d;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  
+  .card .value { 
+    font-size: 28px; 
+    font-weight: 700;
+    color: #2c3e50;
+  }
+  
+  /* Table */
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 35px 0 15px;
+    padding-right: 15px;
+    border-right: 4px solid #667eea;
+  }
+  
+  .section-desc {
+    font-size: 13px;
+    color: #7f8c8d;
+    margin-bottom: 20px;
+  }
+  
+  table { 
+    width: 100%; 
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 15px;
+    font-size: 13px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  
+  th { 
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #fff;
+    padding: 16px 12px;
+    font-weight: 600;
+    font-size: 13px;
+    text-align: center;
+    border: none;
+  }
+  
+  td { 
+    padding: 14px 12px;
+    text-align: center;
+    border-bottom: 1px solid #e8ecf1;
+    background: #fff;
+  }
+  
+  tr:nth-child(even) td { 
+    background: #f8f9fa; 
+  }
+  
+  tr:hover td {
+    background: #f0f4ff;
+  }
+  
+  .mismatch td { 
+    background: #fff9e6 !important;
+    border-right: 4px solid #f39c12;
+  }
+  
+  .match td { 
+    background: #f0fdf4 !important;
+  }
+  
+  input[type="number"] { 
+    width: 100%; 
+    padding: 10px; 
+    border: 2px solid #e8ecf1;
+    border-radius: 8px; 
+    text-align: center;
+    font-size: 13px;
+    font-family: 'Vazirmatn', sans-serif;
+    transition: all 0.3s;
+  }
+  
+  input[type="number"]:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+  
+  /* Scenario Boxes */
+  .scenario-box { 
+    background: #f8f9fa;
+    border-right: 4px solid #667eea;
+    padding: 14px 18px;
+    margin: 10px 0;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  
+  .scenario-box b {
+    color: #2c3e50;
+    font-size: 14px;
+  }
+  
+  .diff-box { 
+    background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+    border-right: 4px solid #f39c12;
+    padding: 14px 18px;
+    margin: 10px 0;
+    border-radius: 8px;
+    font-weight: 600;
+    color: #856404;
+  }
+  
+  .note { 
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-right: 4px solid #2196f3;
+    padding: 18px 22px;
+    margin-top: 25px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #1565c0;
+  }
+  
+  .note b {
+    color: #0d47a1;
+  }
+  
+  /* Footer */
+  .footer {
+    background: #f8f9fa;
+    padding: 20px 40px;
+    text-align: center;
+    font-size: 12px;
+    color: #7f8c8d;
+    border-top: 1px solid #e8ecf1;
+  }
+  
+  /* Print Styles */
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+    }
+    
+    .container {
+      box-shadow: none;
+      border-radius: 0;
+    }
+    
+    .header {
+      background: #1e3c72 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    
+    .export-buttons {
+      display: none !important;
+    }
+    
+    .card, table, .scenario-box, .diff-box, .note {
+      page-break-inside: avoid;
+    }
+    
+    input[type="number"] {
+      border: 1px solid #ccc;
+    }
+  }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>داشبورد مدیریتی تطبیق BOM قراردادها</h1>
-  <p class="subtitle">قطعات ساید چپ و راست فریم پشتی X | بررسی وضعیت BOM و آثار مالی</p>
-  <p style="font-size:13px;color:#555;">محاسبه بر اساس: <b>تیراژ × قیمت ورق (ریال/kg) × BOM (kg)</b></p>
-
-  <div class="actions">
-    <button class="btn" onclick="resetAll()">بازنشانی اطلاعات</button>
-    <button class="btn" onclick="window.print()">چاپ / ذخیره PDF</button>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <h1>داشبورد مدیریتی تطبیق BOM قراردادها</h1>
+      <p class="subtitle">قطعات ساید چپ و راست فریم پشتی X | بررسی وضعیت BOM و آثار مالی</p>
+      <div class="header-meta">
+        <div class="date">تاریخ گزارش: ۱۴۰۵/۰۹/۱۰</div>
+        <div class="export-buttons">
+          <button class="btn-export pdf" onclick="exportPDF()">📄 خروجی PDF</button>
+          <button class="btn-export csv" onclick="exportCSV()">📊 خروجی CSV</button>
+          <button class="btn-export excel" onclick="exportExcel()">📈 خروجی Excel</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="summary">
-    <div class="card"><div class="label">تعداد بازه‌های بررسی‌شده</div><div class="value">۶</div></div>
-    <div class="card warn"><div class="label">بازه دارای مغایرت BOM</div><div class="value">۱</div></div>
-    <div class="card ok"><div class="label">جمع تیراژ ثبت‌شده</div><div class="value" id="sumVol">۰</div></div>
-    <div class="card"><div class="label">جمع بهای محاسبه‌شده (ریال)</div><div class="value" id="sumCost">—</div></div>
+  <div class="content">
+    <!-- Info Banner -->
+    <div class="info-banner">
+      <div class="icon">💡</div>
+      <div class="text">
+        <h3>راهنمای استفاده از داشبورد</h3>
+        <p>فیلدهای تیراژ و قیمت ورق قابل ویرایش هستند؛ مبالغ با ورود اطلاعات به‌صورت خودکار محاسبه می‌شوند. محاسبات بر اساس فرمول: تیراژ × قیمت ورق (ریال/kg) × BOM (kg)</p>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary">
+      <div class="card">
+        <div class="label">تعداد بازه‌های بررسی‌شده</div>
+        <div class="value">۶</div>
+      </div>
+      <div class="card warn">
+        <div class="label">بازه دارای مغایرت BOM</div>
+        <div class="value">۱</div>
+      </div>
+      <div class="card ok">
+        <div class="label">جمع تیراژ ثبت‌شده</div>
+        <div class="value" id="sumVol">۰</div>
+      </div>
+      <div class="card gold">
+        <div class="label">جمع بهای محاسبه‌شده (ریال)</div>
+        <div class="value" id="sumCost">—</div>
+      </div>
+    </div>
+
+    <!-- Main Table -->
+    <h2 class="section-title">جدول جامع تطبیق قراردادها و محاسبات مالی</h2>
+    <p class="section-desc">مبالغ به ریال | BOM به کیلوگرم به‌ازای هر قطعه | قیمت ورق به ریال بر کیلوگرم</p>
+
+    <table id="mainTable">
+      <thead>
+        <tr>
+          <th>ردیف</th>
+          <th>قرارداد</th>
+          <th>سال و مدت زمان</th>
+          <th>BOM قرارداد (kg)</th>
+          <th>BOM جاری (kg)</th>
+          <th>وضعیت</th>
+          <th>تیراژ (عدد)</th>
+          <th>قیمت ورق (ریال/kg)</th>
+          <th>بهای کل (ریال)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>۱</td>
+          <td>قرارداد ۱۴۰۱</td>
+          <td>۱۴۰۱/۰۱/۰۱ تا ۱۴۰۱/۱۲/۲۹</td>
+          <td>فاقد پیوست</td>
+          <td>۰٫۹۴۹۸</td>
+          <td>فاقد BOM</td>
+          <td><input type="number" class="vol" data-row="1" placeholder="تیراژ"></td>
+          <td><input type="number" class="price" data-row="1" placeholder="ریال/kg"></td>
+          <td class="total" data-row="1">—</td>
+        </tr>
+        <tr class="match">
+          <td>۲</td>
+          <td>قرارداد ۱۴۰۲</td>
+          <td>۱۴۰۲/۰۱/۰۱ تا ۱۴۰۲/۱۲/۲۹</td>
+          <td>۰٫۹۴۹۸</td>
+          <td>۰٫۹۴۹۸</td>
+          <td>✓ مطابق</td>
+          <td><input type="number" class="vol" data-row="2" placeholder="تیراژ"></td>
+          <td><input type="number" class="price" data-row="2" placeholder="ریال/kg"></td>
+          <td class="total" data-row="2">—</td>
+        </tr>
+        <tr class="mismatch">
+          <td>۳</td>
+          <td>قرارداد ۱۴۰۳ (بازه ۱)</td>
+          <td>۱۴۰۳/۰۱/۰۱ تا ۱۴۰۳/۱۰/۱۶</td>
+          <td>۰٫۸۶۵</td>
+          <td>۰٫۹۴۹۸</td>
+          <td style="color:#e74c3c;font-weight:bold;">⚠ مغایر</td>
+          <td><input type="number" class="vol" data-row="3" placeholder="تیراژ" id="vol3"></td>
+          <td><input type="number" class="price" data-row="3" placeholder="ریال/kg" id="price3"></td>
+          <td class="total" data-row="3" id="total3">
+            <div class="scenario-box">حالت ۱ (BOM=۰٫۸۶۵): <span id="s1">—</span></div>
+            <div class="scenario-box">حالت ۲ (BOM=۰٫۹۴۹۸): <span id="s2">—</span></div>
+            <div class="diff-box">اختلاف: <span id="diff">—</span></div>
+          </td>
+        </tr>
+        <tr class="match">
+          <td>۴</td>
+          <td>قرارداد ۱۴۰۳ (بازه ۲)</td>
+          <td>۱۴۰۳/۱۰/۱۷ تا ۱۴۰۳/۱۲/۲۹</td>
+          <td>۰٫۸۶۵</td>
+          <td>۰٫۸۶۵</td>
+          <td>✓ مطابق</td>
+          <td><input type="number" class="vol" data-row="4" placeholder="تیراژ"></td>
+          <td><input type="number" class="price" data-row="4" placeholder="ریال/kg"></td>
+          <td class="total" data-row="4">—</td>
+        </tr>
+        <tr class="match">
+          <td>۵</td>
+          <td>قرارداد ۱۴۰۴</td>
+          <td>۱۴۰۴/۰۱/۰۱ تا ۱۴۰۴/۱۲/۲۹</td>
+          <td>۰٫۸۶۵</td>
+          <td>۰٫۸۶۵</td>
+          <td>✓ مطابق</td>
+          <td><input type="number" class="vol" data-row="5" placeholder="تیراژ"></td>
+          <td><input type="number" class="price" data-row="5" placeholder="ریال/kg"></td>
+          <td class="total" data-row="5">—</td>
+        </tr>
+        <tr class="match">
+          <td>۶</td>
+          <td>قرارداد ۱۴۰۵</td>
+          <td>۱۴۰۵/۰۱/۰۱ تا ۱۴۰۵/۱۲/۲۹</td>
+          <td>۰٫۸۶۵</td>
+          <td>۰٫۸۶۵</td>
+          <td>✓ مطابق</td>
+          <td><input type="number" class="vol" data-row="6" placeholder="تیراژ"></td>
+          <td><input type="number" class="price" data-row="6" placeholder="ریال/kg"></td>
+          <td class="total" data-row="6">—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Analysis Section -->
+    <h2 class="section-title">تحلیل مالی بازه دارای مغایرت — قرارداد سال ۱۴۰۳</h2>
+    <p class="section-desc">مقایسه دو سناریوی موادبری با قیمت ورق یکسان</p>
+
+    <div class="scenario-box">
+      <b>سناریوی اول | موادبری ۰٫۸۶۵ kg</b><br>
+      بهای کل = <span id="a1">—</span><br>
+      <small style="color:#7f8c8d;">تیراژ × قیمت ورق × ۰٫۸۶۵</small>
+    </div>
+    
+    <div class="scenario-box">
+      <b>سناریوی دوم | موادبری ۰٫۹۴۹۸ kg</b><br>
+      بهای کل = <span id="a2">—</span><br>
+      <small style="color:#7f8c8d;">تیراژ × قیمت ورق × ۰٫۹۴۹۸</small>
+    </div>
+    
+    <div class="diff-box">
+      اختلاف بهای کل دو سناریو: <span id="adiff">—</span><br>
+      <small>اختلاف موادبری هر قطعه: <b>۰٫۰۸۴۸ kg</b> (معادل ۸۴٫۸ گرم)</small>
+    </div>
+
+    <div class="note">
+      <b>📌 توجه مهم:</b> محاسبات بر اساس فرمول <b>تیراژ × قیمت ورق (ریال/kg) × BOM (kg)</b> انجام می‌شود.
+      در ردیف مغایرت، تیراژ و قیمت ورق یکسان در هر دو سناریو اعمال می‌شود و اختلاف بهای کل صرفاً ناشی از تفاوت BOM است.
+    </div>
   </div>
 
-  <h2>جدول جامع تطبیق قراردادها و محاسبات مالی</h2>
-  <p style="font-size:12px;color:#666;">مبالغ به ریال | BOM به کیلوگرم به‌ازای هر قطعه | قیمت ورق به ریال بر کیلوگرم</p>
-
-  <table>
-    <thead>
-      <tr>
-        <th>ردیف</th>
-        <th>قرارداد</th>
-        <th>سال و مدت زمان</th>
-        <th>BOM قرارداد (kg)</th>
-        <th>BOM جاری (kg)</th>
-        <th>وضعیت</th>
-        <th>تیراژ (عدد)</th>
-        <th>قیمت ورق (ریال/kg)</th>
-        <th>بهای کل (ریال)</th>
-      </tr>
-    </thead>
-    <tbody id="mainTable">
-      <tr>
-        <td>۱</td><td>قرارداد ۱۴۰۱</td><td>۱۴۰۱/۰۱/۰۱ تا ۱۴۰۱/۱۲/۲۹</td>
-        <td>فاقد پیوست</td><td>۰٫۹۴۹۸</td><td>فاقد BOM</td>
-        <td><input type="number" class="vol" data-row="1" placeholder="تیراژ"></td>
-        <td><input type="number" class="price" data-row="1" placeholder="ریال/kg"></td>
-        <td class="total" data-row="1">—</td>
-      </tr>
-      <tr class="match">
-        <td>۲</td><td>قرارداد ۱۴۰۲</td><td>۱۴۰۲/۰۱/۰۱ تا ۱۴۰۲/۱۲/۲۹</td>
-        <td>۰٫۹۴۹۸</td><td>۰٫۹۴۹۸</td><td>مطابق</td>
-        <td><input type="number" class="vol" data-row="2" placeholder="تیراژ"></td>
-        <td><input type="number" class="price" data-row="2" placeholder="ریال/kg"></td>
-        <td class="total" data-row="2">—</td>
-      </tr>
-      <tr class="mismatch">
-        <td>۳</td><td>قرارداد ۱۴۰۳ (بازه ۱)</td><td>۱۴۰۳/۰۱/۰۱ تا ۱۴۰۳/۱۰/۱۶</td>
-        <td>۰٫۸۶۵</td><td>۰٫۹۴۹۸</td><td style="color:#c0392b;font-weight:bold;">مغایر</td>
-        <td><input type="number" class="vol" data-row="3" placeholder="تیراژ" id="vol3"></td>
-        <td><input type="number" class="price" data-row="3" placeholder="ریال/kg" id="price3"></td>
-        <td class="total" data-row="3" id="total3">
-          <div class="scenario-box">حالت ۱ (BOM=۰٫۸۶۵): <span id="s1">—</span></div>
-          <div class="scenario-box">حالت ۲ (BOM=۰٫۹۴۹۸): <span id="s2">—</span></div>
-          <div class="diff-box">اختلاف: <span id="diff">—</span></div>
-        </td>
-      </tr>
-      <tr class="match">
-        <td>۴</td><td>قرارداد ۱۴۰۳ (بازه ۲)</td><td>۱۴۰۳/۱۰/۱۷ تا ۱۴۰۳/۱۲/۲۹</td>
-        <td>۰٫۸۶۵</td><td>۰٫۸۶۵</td><td>مطابق</td>
-        <td><input type="number" class="vol" data-row="4" placeholder="تیراژ"></td>
-        <td><input type="number" class="price" data-row="4" placeholder="ریال/kg"></td>
-        <td class="total" data-row="4">—</td>
-      </tr>
-      <tr class="match">
-        <td>۵</td><td>قرارداد ۱۴۰۴</td><td>۱۴۰۴/۰۱/۰۱ تا ۱۴۰۴/۱۲/۲۹</td>
-        <td>۰٫۸۶۵</td><td>۰٫۸۶۵</td><td>مطابق</td>
-        <td><input type="number" class="vol" data-row="5" placeholder="تیراژ"></td>
-        <td><input type="number" class="price" data-row="5" placeholder="ریال/kg"></td>
-        <td class="total" data-row="5">—</td>
-      </tr>
-      <tr class="match">
-        <td>۶</td><td>قرارداد ۱۴۰۵</td><td>۱۴۰۵/۰۱/۰۱ تا ۱۴۰۵/۱۲/۲۹</td>
-        <td>۰٫۸۶۵</td><td>۰٫۸۶۵</td><td>مطابق</td>
-        <td><input type="number" class="vol" data-row="6" placeholder="تیراژ"></td>
-        <td><input type="number" class="price" data-row="6" placeholder="ریال/kg"></td>
-        <td class="total" data-row="6">—</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <h2>تحلیل مالی بازه دارای مغایرت — قرارداد سال ۱۴۰۳</h2>
-  <p style="font-size:13px;color:#555;">مقایسه دو سناریوی موادبری با قیمت ورق یکسان</p>
-
-  <div class="scenario-box">
-    <b>سناریوی اول | موادبری ۰٫۸۶۵ kg</b><br>
-    بهای کل = <span id="a1">—</span><br>
-    <small>تیراژ × قیمت ورق × ۰٫۸۶۵</small>
-  </div>
-  <div class="scenario-box">
-    <b>سناریوی دوم | موادبری ۰٫۹۴۹۸ kg</b><br>
-    بهای کل = <span id="a2">—</span><br>
-    <small>تیراژ × قیمت ورق × ۰٫۹۴۹۸</small>
-  </div>
-  <div class="diff-box">
-    اختلاف بهای کل دو سناریو: <span id="adiff">—</span><br>
-    اختلاف موادبری هر قطعه: <b>۰٫۰۸۴۸ kg</b> (معادل ۸۴٫۸ گرم)
-  </div>
-
-  <div class="note">
-    <b>توجه:</b> محاسبات بر اساس فرمول <b>تیراژ × قیمت ورق (ریال/kg) × BOM (kg)</b> انجام می‌شود.
-    در ردیف مغایرت، تیراژ و قیمت ورق یکسان در هر دو سناریو اعمال می‌شود و اختلاف بهای کل صرفاً ناشی از تفاوت BOM است.
+  <!-- Footer -->
+  <div class="footer">
+    داشبورد تحلیلی داخلی | قطعات ساید چپ و راست فریم پشتی X | تاریخ تولید گزارش: ۱۴۰۵/۰۹/۱۰
   </div>
 </div>
 
 <script>
   const BOM = { 1: 0.9498, 2: 0.9498, 3: 0.865, 4: 0.865, 5: 0.865, 6: 0.865 };
-  const BOM_ALT = { 3: 0.9498 }; // BOM جاری برای ردیف مغایر
+  const BOM_ALT = { 3: 0.9498 };
 
   function toFa(n) {
     return n.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
   }
+  
   function fmt(n) {
     if (isNaN(n) || n === null) return '—';
     return toFa(Math.round(n).toLocaleString('en-US'));
@@ -161,7 +556,6 @@
       const totalCell = document.querySelector(`.total[data-row="${row}"]`);
 
       if (row == 3) {
-        // ردیف مغایر - دو سناریو
         const s1 = vol * price * BOM[3];
         const s2 = vol * price * BOM_ALT[3];
         const diff = Math.abs(s1 - s2);
@@ -171,7 +565,6 @@
         document.getElementById('a1').textContent = vol && price ? fmt(s1) + ' ریال' : '—';
         document.getElementById('a2').textContent = vol && price ? fmt(s2) + ' ریال' : '—';
         document.getElementById('adiff').textContent = vol && price ? fmt(diff) + ' ریال' : '—';
-        // برای جمع کل، سناریوی BOM قرارداد (۰٫۸۶۵) ملاک است
         if (vol && price) { sumVol += vol; sumCost += s1; }
       } else {
         const total = vol * price * BOM[row];
@@ -185,22 +578,44 @@
 
   document.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calc));
 
-  function resetAll() {
-    document.querySelectorAll('input').forEach(i => i.value = '');
-    document.querySelectorAll('.total').forEach(t => {
-      if (t.id === 'total3') {
-        document.getElementById('s1').textContent = '—';
-        document.getElementById('s2').textContent = '—';
-        document.getElementById('diff').textContent = '—';
-      } else {
-        t.textContent = '—';
+  // Export Functions
+  function exportPDF() {
+    window.print();
+  }
+
+  function exportCSV() {
+    let csv = 'ردیف,قرارداد,سال و مدت زمان,BOM قرارداد (kg),BOM جاری (kg),وضعیت,تیراژ,قیمت ورق (ریال/kg),بهای کل (ریال)\n';
+    
+    const rows = document.querySelectorAll('#mainTable tbody tr');
+    rows.forEach(row => {
+      const cells = row.querySelectorAll('td');
+      const rowData = [];
+      
+      for (let i = 0; i < 6; i++) {
+        rowData.push('"' + cells[i].textContent.trim() + '"');
       }
+      
+      const vol = row.querySelector('.vol');
+      const price = row.querySelector('.price');
+      const total = row.querySelector('.total');
+      
+      rowData.push(vol ? vol.value || '0' : '0');
+      rowData.push(price ? price.value || '0' : '0');
+      rowData.push('"' + (total ? total.textContent.trim() : '—') + '"');
+      
+      csv += rowData.join(',') + '\n';
     });
-    document.getElementById('a1').textContent = '—';
-    document.getElementById('a2').textContent = '—';
-    document.getElementById('adiff').textContent = '—';
-    document.getElementById('sumVol').textContent = '۰';
-    document.getElementById('sumCost').textContent = '—';
+    
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'BOM_Report_' + new Date().toISOString().split('T')[0] + '.csv';
+    link.click();
+  }
+
+  function exportExcel() {
+    // Excel export using CSV format (opens in Excel)
+    exportCSV();
   }
 </script>
 </body>
